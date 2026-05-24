@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research to API Converter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .tab.active {
+            background: white;
+            color: #667eea;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .form-group input[type="text"],
+        .form-group input[type="file"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .results {
+            margin-top: 30px;
+        }
+        
+        .results h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .endpoint {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .endpoint .method {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+        
+        .endpoint .method.GET { background: #e3f2fd; color: #1976d2; }
+        .endpoint .method.POST { background: #e8f5e9; color: #388e3c; }
+        .endpoint .method.PUT { background: #fff3e0; color: #f57c00; }
+        .endpoint .method.DELETE { background: #ffebee; color: #d32f2f; }
+        
+        .endpoint .path {
+            font-family: monospace;
+            color: #333;
+        }
+        
+        .endpoint .description {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .action-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔬 Research to API Converter</h1>
+            <p>Convert research papers and GitHub repositories into accessible API endpoints</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('github')">GitHub Repository</button>
+            <button class="tab" onclick="switchTab('paper')">Research Paper (PDF)</button>
+        </div>
+        
+        <div class="card">
+            <div id="github-form">
+                <div class="form-group">
+                    <label for="github-url">GitHub Repository URL</label>
+                    <input type="text" id="github-url" placeholder="https://github.com/username/repo">
+                </div>
+                <button class="btn" onclick="processGitHub()">🚀 Generate API from GitHub</button>
+            </div>
+            
+            <div id="paper-form" class="hidden">
+                <div class="form-group">
+                    <label for="paper-file">Upload Research Paper (PDF)</label>
+                    <input type="file" id="paper-file" accept=".pdf">
+                </div>
+                <button class="btn" onclick="processPaper()">🚀 Generate API from Paper</button>
+            </div>
+            
+            <div id="loading" class="loading hidden">
+                <div class="spinner"></div>
+                <p>Analyzing and generating API...</p>
+            </div>
+            
+            <div id="error" class="error hidden"></div>
+            
+            <div id="results" class="results hidden">
+                <h2>🎉 Generated API</h2>
+                <div id="api-info"></div>
+                <div id="endpoints"></div>
+                <div class="actions">
+                    <button class="action-btn" onclick="downloadCode()">📥 Download Code</button>
+                    <button class="action-btn" onclick="viewCode()">👁️ View Code</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentApiId = null;
+        let currentApiSpec = null;
+        
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (tab === 'github') {
+                document.getElementById('github-form').classList.remove('hidden');
+                document.getElementById('paper-form').classList.add('hidden');
+            } else {
+                document.getElementById('github-form').classList.add('hidden');
+                document.getElementById('paper-form').classList.remove('hidden');
+            }
+            
+            hideResults();
+        }
+        
+        function hideResults() {
+            document.getElementById('results').classList.add('hidden');
+            document.getElementById('error').classList.add('hidden');
+        }
+        
+        function showLoading() {
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('error').classList.add('hidden');
+            document.getElementById('results').classList.add('hidden');
+        }
+        
+        function hideLoading() {
+            document.getElementById('loading').classList.add('hidden');
+        }
+        
+        function showError(message) {
+            hideLoading();
+            document.getElementById('error').textContent = message;
+            document.getElementById('error').classList.remove('hidden');
+        }
+        
+        async function processGitHub() {
+            const url = document.getElementById('github-url').value.trim();
+            if (!url) {
+                showError('Please enter a GitHub URL');
+                return;
+            }
+            
+            showLoading();
+            
+            const formData = new FormData();
+            formData.append('type', 'github');
+            formData.append('url', url);
+            
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentApiId = data.api_id;
+                    currentApiSpec = data.api_spec;
+                    displayResults(data);
+                } else {
+                    showError(data.error || 'Failed to process repository');
+                }
+            } catch (e) {
+                showError('Error: ' + e.message);
+            }
+        }
+        
+        async function processPaper() {
+            const fileInput = document.getElementById('paper-file');
+            if (!fileInput.files.length) {
+                showError('Please select a PDF file');
+                return;
+            }
+            
+            showLoading();
+            
+            const formData = new FormData();
+            formData.append('type', 'paper');
+            formData.append('file', fileInput.files[0]);
+            
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentApiId = data.api_id;
+                    currentApiSpec = data.api_spec;
+                    displayResults(data);
+                } else {
+                    showError(data.error || 'Failed to process paper');
+                }
+            } catch (e) {
+                showError('Error: ' + e.message);
+            }
+        }
+        
+        function displayResults(data) {
+            hideLoading();
+            document.getElementById('results').classList.remove('hidden');
+            
+            const apiInfo = document.getElementById('api-info');
+            apiInfo.innerHTML = `
+                <p><strong>Name:</strong> ${data.api_spec.name}</p>
+                <p><strong>Description:</strong> ${data.api_spec.description}</p>
+                <p><strong>Base URL:</strong> ${data.api_spec.base_url}</p>
+            `;
+            
+            const endpointsDiv = document.getElementById('endpoints');
+            endpointsDiv.innerHTML = '<h3>Endpoints</h3>';
+            
+            data.api_spec.endpoints.forEach(ep => {
+                endpointsDiv.innerHTML += `
+                    <div class="endpoint">
+                        <span class="method ${ep.method}">${ep.method}</span>
+                        <span class="path">${ep.path}</span>
+                        <div class="description">${ep.description}</div>
+                    </div>
+                `;
+            });
+        }
+        
+        function downloadCode() {
+            if (!currentApiId) return;
+            window.location.href = `/api/${currentApiId}/download`;
+        }
+        
+        async function viewCode() {
+            if (!currentApiId) return;
+            
+            const response = await fetch(`/api/${currentApiId}/code`);
+            const data = await response.json();
+            
+            const codeWindow = window.open('', '_blank');
+            codeWindow.document.write(`
+                <html>
+                <head><title>Generated API Code</title></head>
+                <body style="font-family: monospace; padding: 20px;">
+                    <pre>${data.code}</pre>
+                </body>
+                </html>
+            `);
+        }
+    </script>
+</body>
+</html>
